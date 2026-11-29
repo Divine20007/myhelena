@@ -709,7 +709,7 @@ function playTrack(i, auto = false) {
   a.play().catch(() => { $('.track-fallback', el).classList.add('show'); if (!auto) toast("This one can't play here — try the YouTube link"); });
 }
 let party = null, partyIdx = 0, partyFails = 0;
-const PARTY = ['./songs/song2.mp3', './songs/popcorn.mp3', './songs/popcorn2.mp3', './songs/song4.mp3'];
+const PARTY = ['./songs/song2.mp3', './songs/popcorn.mp3', './songs/popcorn2.mp3', './songs/popcorn3.mp3', './songs/popcorn4.mp3', './songs/popcorn5.mp3', './songs/song4.mp3'];
 function startAfterparty() {
   toast('Now playing the afterparty... 🍿'); party = new Audio(); partyIdx = 0; partyFails = 0;
   const next = () => { if (!party) return; party.src = PARTY[partyIdx % PARTY.length]; partyIdx++; party.play().then(() => { partyFails = 0; turntable.classList.add('playing'); $('#vTitle').textContent = 'afterparty'; $('#vArtist').textContent = 'on loop'; hb.duck(); }).catch(() => { if (++partyFails < PARTY.length) next(); else stopAfterparty(); }); };
