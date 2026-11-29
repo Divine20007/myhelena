@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Helena · 18 · Remastered</title>
+<meta name="description" content="A birthday world, built for Helena's eighteenth.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4fa3'/%3E%3Cstop offset='1' stop-color='%23ffd36b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M32 56S6 40 6 22a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 18-26 34-26 34z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Homemade+Apple&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<button id="muteBtn" class="mute" type="button" aria-label="Toggle music" hidden>
+  <span class="eq"><i></i><i></i><i></i><i></i></span>
+</button>
+
+<!-- ===================== GIFT INTRO ===================== -->
+<section id="gift" class="gift-screen">
+  <div class="gift-sky"></div>
+  <p class="gift-kicker" id="giftKicker">something arrived for you</p>
+  <div class="gift-stage" id="giftStage">
+    <div class="beam" aria-hidden="true"></div>
+    <button class="giftbox" id="giftBox" type="button" aria-label="Open your present">
+      <span class="gb-shadow"></span>
+      <span class="gb-body"><span class="gb-rib-v"></span><span class="gb-tag">for H.</span></span>
+      <span class="gb-lid"><span class="gb-rib-v"></span><span class="gb-bow"><i></i><i></i><b></b></span></span>
+    </button>
+    <p class="gift-hint" id="giftHint">tap the box to untie it</p>
+  </div>
+  <div class="gift-reveal" id="giftReveal">
+    <p class="gr-small">for you, on your 18th</p>
+    <h1 class="gr-name chrome" id="curtainName">Helena</h1>
+    <p class="gr-sub">a present from me · December 1st</p>
+    <button class="btn btn-candy magnetic" id="beginBtn" type="button"><span>Begin</span></button>
+  </div>
+</section>
+
+<!-- ===================== STICKY NOTE POPUP ===================== -->
+<div id="introPopup" class="intro-pop" aria-hidden="true">
+  <div class="sticky">
+    <span class="tape"></span>
+    <h2 class="sticky-title">Before you step inside...</h2>
+    <p class="sticky-body ink" id="introText">I put my whole heart into building this for you. I spent almost 9 days working on it non-stop. Please take your time going through it all, step by step, all the way to the end. Don't miss a thing. 🥹</p>
+    <button class="btn btn-candy magnetic" id="finalEnterBtn" type="button"><span>Enter</span></button>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="hero">
+    <div class="hero-blob b1"></div><div class="hero-blob b2"></div><div class="hero-blob b3"></div>
+    <div class="hero-stickers" aria-hidden="true">
+      <span class="stk s1">18</span><span class="stk s2">✦</span><span class="stk s3">♥</span><span class="stk s4">🎂</span><span class="stk s5">Dec 1</span>
+    </div>
+    <div class="hero-inner" id="heroInner">
+      <div class="chip"><span class="dot"></span>Chapter Eighteen</div>
+      <h1 class="hero-title"><span class="ht-line">Eighteen</span> <span class="ht-line">looks <em class="chrome">good</em></span> <span class="ht-line">on you.</span></h1>
+      <p class="hero-sub">We live on different continents. So I couldn't hand you a gift tonight. Instead, I built you a whole world. Scroll slowly. Touch everything. Stay a while.</p>
+
+      <div class="board" aria-label="Your age, live">
+        <div class="board-head"><span>You, right now</span><span class="board-live"><i></i>live · Jakarta time</span></div>
+        <div class="board-row">
+          <div class="flap"><b id="ageY">17</b><span>years</span></div>
+          <div class="flap"><b id="ageD">000</b><span>days</span></div>
+          <div class="flap"><b id="ageH">00</b><span>hours</span></div>
+          <div class="flap"><b id="ageM">00</b><span>mins</span></div>
+          <div class="flap"><b id="ageS">00</b><span>secs</span></div>
+        </div>
+        <div class="age-bar"><div id="ageBar"></div></div>
+        <p class="board-cap" id="ageCaption">Every second of it is yours.</p>
+        <p class="board-count" id="countLine"></p>
+      </div>
+    </div>
+    <div class="scroll-cue"><span>scroll</span><i></i></div>
+  </section>
+
+  <div class="tape-marquee" aria-hidden="true"><div class="tm-track">HAPPY 18TH HELENA ✦ DECEMBER 1ST ✦ LAGOS → INDONESIA ✦ HAPPY 18TH HELENA ✦ DECEMBER 1ST ✦ LAGOS → INDONESIA ✦ HAPPY 18TH HELENA ✦ DECEMBER 1ST ✦ LAGOS → INDONESIA ✦&nbsp;</div></div>
+
+  <!-- ===================== WISH ===================== -->
+  <section class="scene narrow" id="wishSection">
+    <header class="head reveal">
+      <p class="eyebrow">Before anything else</p>
+      <h2 class="title split">A birthday <em>wish</em>.</h2>
+    </header>
+    <article class="paper wish-paper reveal" id="wishPaper">
+      <div class="paper-holes" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="wish-title">Happy eighteenth, Helena.</p>
+      <div class="quill-body" id="wishBody"><p class="type-line"> I want to start here, before anything clever or cute, with the plainest and truest thing I have: <strong>happy birthday.</strong> Not in the polite, quick way you say it to someone you kind of know. In the real way. In the way that means I've been thinking about you, and about this day, for longer than I probably should admit. </p><p class="type-line"> Turning eighteen is a strange, lovely, enormous thing. You are at the exact point where the world starts asking you to become yourself more fully and I hope this year gives you the room for that. I hope it gives you small good mornings and long good nights. I hope it gives you a few people who see you clearly and stay. I hope it gives you the kind of confidence that isn't loud, just steady. </p><p class="type-line"> I hope it gives you <em>yourself</em>, a little more each month. The version of you that you've been quietly becoming for years. I hope you get to look at her sometime and think, <strong>oh. There she is.</strong></p><p class="type-line"> And selfishly, because I'm allowed one selfish line; I hope I get to be somewhere in this year for you. In whatever way you'd want. A late-night call. A stupid joke at the right moment. A message that finds you on a day you needed it. I'm not asking for anything today. I'm just saying: I'd like to be around for it. And I’m just genuinely glad I get to be around for it. </p><p class="type-line"> So. Happy birthday. I mean it. Every word. </p></div>
+      <p class="sign hand">— Cee</p>
+      <span class="nib" aria-hidden="true"></span>
+      <span class="skip-hint">tap to finish writing</span>
+    </article>
+  </section>
+
+  <!-- ===================== VAULT / VOICE ===================== -->
+  <section class="scene narrow" id="voiceSection">
+    <div class="vault reveal" id="voiceLock">
+      <div class="vault-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <svg class="padlock" id="padlock" viewBox="0 0 120 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="plg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8cc6"/><stop offset=".5" stop-color="#b46bff"/><stop offset="1" stop-color="#5fd4ff"/></linearGradient>
+          <linearGradient id="shg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e4ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#b9b0e8"/></linearGradient>
+        </defs>
+        <path class="shackle" d="M34 70 V44 a26 26 0 0 1 52 0 V70" fill="none" stroke="url(#shg)" stroke-width="12" stroke-linecap="round"/>
+        <path class="lockbody" d="M60 146 C20 120 6 96 6 78 a24 24 0 0 1 54 -8 a24 24 0 0 1 54 8 c0 18 -14 42 -54 68z" fill="url(#plg)"/>
+        <circle cx="60" cy="94" r="9" fill="#1a1040"/><rect x="56" y="98" width="8" height="18" rx="4" fill="#1a1040"/>
+      </svg>
+      <p class="eyebrow">A Secret is kept here</p>
+      <h2 class="vault-title">Only one key:<br>Who made this for you?</h2>
+      <div class="vault-input">
+        <input type="text" id="nameInput" placeholder="Whisper it here...{my real name}" autocomplete="off" spellcheck="false" aria-label="The key">
+        <button class="btn btn-candy" id="unlockBtn" type="button"><span>Unveil</span></button>
+      </div>
+      <p class="lock-error" id="lockError" aria-live="polite"></p>
+    </div>
+
+    <div id="voiceContent" hidden>
+      <header class="head">
+        <p class="eyebrow">And now the thing I've been meaning to say</p>
+        <h2 class="title split">Your <em>voice</em>.</h2>
+      </header>
+      <div class="glass voice-card">
+        <div class="orb-wrap">
+          <canvas id="waveCanvas"></canvas>
+          <button class="pill" id="orbMic" type="button">♪ let it hear you</button>
+        </div>
+        <div class="prose"><p> I will not make up a version of you that isn't real. But your voice on calls stays with me in a way I didn't expect. It has a texture to it; warm, unhurried, a little bit <em>musical</em> in a way that isn't trying to be. The first time we spoke, I remember noticing it before anything else. Not in a way I could have explained then. Just: <strong>nobody else sounds like that. I could listen to this voice all day.</strong></p><p> And the thing is, it stayed with me. On quiet days. On long days. On days when I didn't realise I was waiting to hear it. There's a specific kind of calm in the way you talk. Like someone who isn't performing. Like someone who is <em>actually there.</em> I don't take that for granted. </p><p> I think a lot about that n ur laugh. Not the polite one, the real one, the one that catches you off guard and makes you say <strong>"wait, say that again."</strong> The one that makes me stop what I'm doing and sit there for a second, smiling at a screen in a room by myself, a whole ocean away from you. </p><p> What I mean is simple: I love hearing your voice. I wish we'd talk way more. It's the kind of thing I'd never get tired of, and I don't think I'm exaggerating when I say that. </p><p> This little wave above isn't your voice, it's mine, imagining yours. Think of it as a portrait, drawn in sound, of the first thing I ever noticed about you. </p><p> And Helena, I mean this seriously. I hope you never feel like you have to make your voice smaller. It's beautiful exactly as it is. </p><p class="hand sign-inline">Some things you don't get used to. Your voice is one of them. — Cee</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tape-marquee alt" aria-hidden="true"><div class="tm-track">✦ 11,567 KM ✦ SIX HOURS APART ✦ ONE THREAD ✦ 11,567 KM ✦ SIX HOURS APART ✦ ONE THREAD ✦ 11,567 KM ✦ SIX HOURS APART ✦ ONE THREAD ✦&nbsp;</div></div>
+
+  <!-- ===================== GLOBE ===================== -->
+  <section class="scene wide" id="globeSection">
+    <header class="head reveal">
+      <p class="eyebrow">Nigeria · Indonesia</p>
+      <h2 class="title split">A thread across <em>the world</em>.</h2>
+    </header>
+    <div class="globe-grid">
+      <div class="globe-wrap reveal">
+        <canvas id="globeCanvas"></canvas>
+        <div class="globe-tag t-l">Lagos</div><div class="globe-tag t-i">Indonesia</div>
+        <p class="globe-hint">drag to spin the world</p>
+      </div>
+      <div class="prose reveal"><p> Lagos to Indonesia is somewhere around eleven thousand kilometres; an ocean, a desert, and a whole lot of sky in between. Which is a very long way to say: <em>I wish I could hand nd tell you this in person.</em></p><p> I think about that more than I probably let on. Not in a way that makes me sad, in a way that makes me want to be <strong>deliberate</strong> about it. If I could, I'd be the person who shows up on December 1st with something stupid and sweet, watches you open it, and then hears that laugh in real life instead of through a screen. Since I can't, this is what I've got. A glowing line, stretched from my side of the world to yours. </p><p> The distance is real. I'm not going to pretend otherwise, and I'm not going to pretend it doesn't matter. But it isn't the whole story. The whole story is that I met you, and I'm glad I did, and I want to keep closing that gap. </p><p> So here's what I actually mean: <strong>the distance is real, but it isn't the point.</strong> The point is that I'm on your side of this. Yours on the map, mine in the way I show up. </p></div>
+    </div>
+    <div class="clocks reveal">
+      <div class="clock-card">
+        <div class="clock" id="clockL"><i class="h"></i><i class="m"></i><i class="s"></i><b></b></div>
+        <div><p class="cc-city">Lagos</p><p class="cc-time" id="time-lagos">00:00</p><p class="cc-tag">My time</p></div>
+      </div>
+      <div class="clock-mid"><span class="beat">♥</span><span class="km" id="kmLine">11,567 km</span></div>
+      <div class="clock-card">
+        <div class="clock" id="clockJ"><i class="h"></i><i class="m"></i><i class="s"></i><b></b></div>
+        <div><p class="cc-city">Indonesia</p><p class="cc-time" id="time-indonesia">00:00</p><p class="cc-tag">Your time</p></div>
+      </div>
+    </div>
+    <p class="tz-line reveal">You're a few hours ahead of me, but I'm always thinking of you.</p>
+    <p class="tz-mood reveal" id="tzMood"></p>
+  </section>
+
+  <!-- ===================== CAKE ===================== -->
+  <section class="scene narrow" id="cakeSection">
+    <header class="head reveal">
+      <p class="eyebrow">A small ceremony</p>
+      <h2 class="title split">Make a <em>wish</em>.</h2>
+    </header>
+    <div class="glass cake-card reveal">
+      <div class="cake-stage" id="cakeStage">
+        <div class="cake-halo"></div>
+        <div id="cake3d" class="cake">
+          <div class="candles">
+            <div class="candle" data-candle="0"><span class="flame"></span><span class="smoke"></span><span class="cwax twist"></span></div>
+            <div class="candle big" data-candle="1"><span class="flame"></span><span class="smoke"></span><span class="cwax num">1</span></div>
+            <div class="candle big" data-candle="2"><span class="flame"></span><span class="smoke"></span><span class="cwax num">8</span></div>
+            <div class="candle" data-candle="3"><span class="flame"></span><span class="smoke"></span><span class="cwax twist"></span></div>
+          </div>
+          <div class="tier t3"><span class="drip"></span><span class="sprinkles"></span></div>
+          <div class="tier t2"><span class="drip"></span><span class="pearls"></span></div>
+          <div class="tier t1"><span class="drip"></span><span class="cake-label">HELENA · 18</span></div>
+          <div class="slice" id="slice"><span></span></div>
+          <div class="plate"></div>
+        </div>
+      </div>
+      <p class="cake-help">Make a wish and blow into your mic to put them out.</p>
+      <div class="wind">
+        <div class="wind-label"><span>breath</span><span id="windPct">0%</span></div>
+        <div class="wind-bar"><div class="wind-fill" id="windFill"></div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-candy magnetic" id="blowBtn" type="button"><span>Hold to blow</span></button>
+        <button class="btn btn-ghost magnetic" id="micBtn" type="button"><span>Use my mic</span></button>
+      </div>
+      <div class="done" id="cakeDone">
+        <p class="done-title">Wish sent. ✨</p>
+        <p class="done-body">Whatever you just wished for, I hope it's already on its way. And I hope eighteen gives you a hundred small reasons to smile.</p>
+        <div class="btn-row">
+          <button class="btn btn-candy" id="cutBtn" type="button"><span>Cut the first slice</span></button>
+          <button class="btn btn-ghost" id="relightBtn" type="button"><span>Relight</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PARTY MATCH ===================== -->
+  <section class="scene narrow" id="partySection">
+    <header class="head reveal">
+      <p class="eyebrow">A little party game</p>
+      <h2 class="title split">Party <em>match</em>.</h2>
+    </header>
+    <div class="glass pm-card reveal">
+      <p class="lede">Find all eight pairs. Take your time, there's no rush.</p>
+      <div class="pm-hud">
+        <div><span>moves</span><b id="pmMoves">0</b></div>
+        <div><span>time</span><b id="pmTime">0:00</b></div>
+        <div><span>best</span><b id="pmBest">—</b></div>
+      </div>
+      <div class="pm-grid" id="pmGrid"></div>
+      <div class="done" id="pmWin" aria-live="polite">
+        <p class="done-title">All matched. ✨</p>
+        <p class="done-body" id="pmWinLine"></p>
+      </div>
+      <div class="btn-row"><button class="btn btn-ghost" id="pmReset" type="button"><span>Shuffle</span></button></div>
+    </div>
+  </section>
+
+  <!-- ===================== CONSTELLATION ===================== -->
+  <section class="scene narrow" id="starSection">
+    <header class="head reveal">
+      <p class="eyebrow">Eight little lights, one by one</p>
+      <h2 class="title split">Tap the <em>stars</em>.</h2>
+    </header>
+    <p class="lede reveal">Eight stars, in the order I've placed them. Tap each one; a little note will appear beneath, and the next star will start to glow. Take your time with each. The last one is different.</p>
+    <div class="sky-wrap reveal"><canvas id="starCanvas"></canvas></div>
+    <div class="const-counter" id="constCounter">0 / 8 stars tapped</div>
+    <div class="star-note" id="starNote">
+      <div class="note-card">
+        <p class="note-kicker" id="noteKicker">star 1</p>
+        <p class="note-title" id="noteTitle"></p>
+        <div class="note-body" id="noteBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REASONS JAR ===================== -->
+  <section class="scene wide" id="reasonsSection">
+    <header class="head reveal">
+      <p class="eyebrow">Some of the quieter things</p>
+      <h2 class="title split">A jar of <em>reasons</em>.</h2>
+    </header>
+    <div class="jar-layout">
+      <div class="jar-side reveal">
+        <button class="jar" id="jar" type="button" aria-label="Pull a note from the jar">
+          <span class="jar-lid"></span>
+          <span class="jar-glass"><span class="jar-notes" id="jarNotes"></span><span class="jar-shine"></span></span>
+          <span class="jar-label">reasons · 14</span>
+        </button>
+        <p class="jar-count" id="jarCount">14 folded notes inside. Tap the jar.</p>
+        <div class="btn-row"><button class="btn btn-ghost" id="jarAll" type="button"><span>Pull them all</span></button></div>
+      </div>
+      <div class="wall" id="reasonsWrap"></div>
+    </div>
+  </section>
+
+  <!-- ===================== PLAYLIST ===================== -->
+  <section class="scene wide" id="musicSection">
+    <header class="head reveal">
+      <p class="eyebrow">A small playlist, from me to you</p>
+      <h2 class="title split">Songs for <em>your eighteenth</em>.</h2>
+    </header>
+    <p class="lede reveal">I can't be in the room with you tonight. But these are the songs I'd want playing if I could be. Press play on any of them. Drop your volume to something soft. Let them do the rest.</p>
+    <div class="deck reveal">
+      <div class="turntable" id="turntable">
+        <div class="platter"><div class="vinyl" id="vinyl"><div class="vlabel"><b id="vTitle">side H</b><span id="vArtist">for helena</span></div></div></div>
+        <div class="arm" id="arm"><i></i></div>
+        <div class="tt-knobs"><i></i><i></i></div>
+        <div class="tt-led" id="ttLed"></div>
+      </div>
+      <div class="playlist" id="playlist"></div>
+    </div>
+  </section>
+
+  <!-- ===================== LETTER ===================== -->
+  <section class="scene narrow" id="letterSection">
+    <header class="head reveal">
+      <p class="eyebrow hearts">♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥</p>
+      <h2 class="title split">A letter for <em>eighteen</em>.</h2>
+    </header>
+    <div class="env-zone reveal" id="envelopeWrapper">
+      <div class="env" id="theEnvelope">
+        <div class="env-back"></div>
+        <div class="env-paper"><span>Dear Helena,</span></div>
+        <div class="env-pocket"><span class="env-stamp">18<small>IDN</small></span><span class="env-to">to: Helena<br>Indonesia</span><span class="env-from">from: Cee, Lagos</span></div>
+        <div class="env-flap"></div>
+        <button class="wax" id="waxSeal" type="button" aria-label="Press and hold the wax seal to open">
+          <svg viewBox="0 0 100 100" class="wax-ring"><circle cx="50" cy="50" r="46" pathLength="100"/></svg>
+          <span class="wax-half l"><b>C</b></span><span class="wax-half r"><b>H</b></span>
+        </button>
+      </div>
+      <p class="tap-hint" id="envHint">Press &amp; hold the seal to melt it open</p>
+    </div>
+    <div id="letterContent" hidden>
+      <article class="letter" id="letterPaper">
+        <div class="fold f1"></div>
+        <div class="letter-inner">
+          <div class="letter-head"><div class="hand dear">Dear Helena,</div><div class="meta">December 1st<br>from Cee</div></div>
+          <div class="quill-body letter-body" id="letterBody"><p class="type-line"> You told me once, half joking, half not; not to forget to wish you today. I want you to know there was never any version of this day where I forgot. I've been thinking about what to give you for days. I can't fly to Indonesia. I can't show up at your door with flowers. So I did the only thing I actually know how to do: I made you <em>something.</em></p><p class="type-line"> I want to know you, Helena. Not the version of you that shows up for a while and then logs off. I mean the actual you. The one with the private favourite songs and the opinions about things that don't matter and the feelings about things that do. The one who sends me pics of her time to time. The one who's a little different on quiet days. I want to know what makes you laugh until you can't breathe, and what you're scared of, and what you were like at twelve, and what a normal Tuesday feels like in your life. I want to know the small stuff. The small stuff is the whole thing. </p><p class="type-line"> Happy eighteenth, Helena. I hope this year is gentle with you. I hope it gives you the good kind of surprises. I hope you get to be exactly who you are, out loud, without apology. And I hope that I get to be part of the year, in whatever way you'll have me. </p><p class="type-line"> One more thing, and then I'll stop. You sent me a photo of you once. I remember exactly where I was when I opened it. I remember thinking <em>oh damn She's actually beautiful.</em> Not just pretty. Warm. Real. The kind of beautiful that has nothing to do with angles. I didn't say it well then because I didn't want to make it weird. So I'm saying it now, an entire birthday later: you're lovely. I noticed. I remember. </p><p class="type-line"> Here's to eighteen. Here's to you. Here's to finding out what happens next. </p></div>
+          <p class="sign hand">— Cee</p>
+        </div>
+        <div class="fold f3"></div>
+        <span class="nib" aria-hidden="true"></span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== FINAL REVEAL ===================== -->
+  <section id="finalReveal">
+    <div id="lanterns" class="lanterns" aria-hidden="true"></div>
+    <div class="final-inner">
+      <p class="eyebrow">and one last thing</p>
+      <p class="final-line" id="finalLine1">If I could be anywhere tonight,</p>
+      <p class="final-line big" id="finalLine2">I'd be right there.</p>
+      <p class="final-sign hand" id="finalSign">— Cee ♥</p>
+      <p class="lantern-hint" id="lanternHint">tap the sky to send up more lanterns</p>
+    </div>
+  </section>
+
+  <!-- ===================== CLOSING ===================== -->
+  <section class="closing">
+    <h3 class="reveal chrome-soft">Happy birthday, Helena.</h3>
+    <p class="reveal">Thank you for being the kind of person worth building this for. You're genuinely easy to root for. Hope eighteen treats you well, and I hope you don't drift or forget me down the road.</p>
+    <button class="checkin reveal magnetic" id="writeBackBtn" type="button"><span class="ci-heart">♥</span><span>Check in here</span></button>
+    <p class="reveal reply-note">No rush. Whatever you're feeling/thinking, or even if you don't know what to say yet, just know you can always talk to me. About anything. My door is open :)</p>
+    <p class="foot">made by hand, in Lagos · for Helena, in Indonesia · 01.12.2026</p>
+  </section>
+</main>
+
+<!-- ===================== WHISPER ===================== -->
+<div id="whisper" class="whisper" aria-live="polite">
+  <div class="notif" id="notif">
+    <div class="n-av">C</div>
+    <div class="n-main">
+      <div class="n-top"><b>Cee</b><span>now</span></div>
+      <div class="n-typing" id="nTyping"><i></i><i></i><i></i></div>
+      <div class="n-msg" id="screenWhisperText"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECRET ===================== -->
+<div id="secretLetterOverlay" class="secret">
+  <canvas id="secretBgCanvas"></canvas>
+  <div id="beforeGoBox" class="before-go">Before you go 🥹</div>
+  <div id="flyingLettersContainer"></div>
+  <div id="final3DText" class="final3d">
+    <div id="adoreRow" class="adore-row"></div>
+    <p id="alotText" class="alot">a lot 🥹❤️</p>
+    <a id="doneBtn" class="btn btn-candy done-link" href="https://t.me/qonnur" target="_blank" rel="noopener"><span>Done</span></a>
+  </div>
+</div>
+
+<!-- ===================== EASTER EGG ===================== -->
+<div id="egg" class="egg" role="dialog" aria-label="Secret">
+  <div class="egg-card">
+    <p class="egg-k">✦ hidden ✦</p>
+    <p class="egg-t">You found the secret.</p>
+    <p class="egg-b chrome">I'm obsessed with you.</p>
+    <p class="egg-x">tap anywhere to close</p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
