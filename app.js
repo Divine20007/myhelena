@@ -522,7 +522,7 @@ function blowOut() {
   chord([523, 659, 784, 1047, 1319], 0.1, 0.1, 2.2);
   const r = cake.getBoundingClientRect(); FX.confetti(r.left + r.width / 2, r.top, 220, 1); setTimeout(() => FX.firework(r.left + r.width / 2, r.top - 60), 300);
   cakeDone.classList.add('show'); toast('Wish sent ✨');
-  setTimeout(() => playTrack(3, true), 1500);
+  setTimeout(() => playTrack(3, true), 700);
 }
 $('#relightBtn').addEventListener('click', () => {
   blown = false; wind = 0; candles.forEach(cd => cd.classList.remove('out')); cakeStage.classList.remove('out'); cakeDone.classList.remove('show');
@@ -689,9 +689,9 @@ const SONGS = [
 const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>', PAUSE_SVG = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const playlist = $('#playlist'), turntable = $('#turntable');
 const audios = SONGS.map((s, i) => {
-  const a = new Audio(); a.preload = 'none'; a.src = s.file;
+  const a = new Audio(); a.preload = i === 3 ? 'auto' : 'none'; a.src = s.file;
   const el = document.createElement('div'); el.className = 'track';
-  el.innerHTML = `<button class="track-play" type="button" aria-label="Play ${s.title}">${PLAY_SVG}</button><div><span class="track-num">TRACK 0${i + 1}</span><p class="track-title">${s.title}</p><span class="track-artist">${s.artist}</span><p class="track-why">${s.why}</p><a class="track-fallback" href="${s.link}" target="_blank" rel="noopener">Can't play here — listen on YouTube ↗</a></div><span class="track-bar"></span>`;
+  el.innerHTML = `<button class="track-play" type="button" aria-label="Play ${s.title}">${PLAY_SVG}</button><div><span class="track-num">TRACK 0${i + 1}</span><p class="track-title">${s.title}</p><span class="track-artist">${s.artist}</span><p class="track-why">${s.why}</p><a class="track-fallback" href="${s.link}" target="_blank" rel="noopener">Can't play here? listen on YouTube ↗</a></div><span class="track-bar"></span>`;
   playlist.appendChild(el);
   const btn = $('.track-play', el), bar = $('.track-bar', el);
   btn.addEventListener('click', () => { if (!a.paused) a.pause(); else playTrack(i); });
@@ -710,9 +710,14 @@ function playTrack(i, auto = false) {
 }
 let party = null, partyIdx = 0, partyFails = 0;
 const PARTY = ['./songs/song2.mp3', './songs/popcorn.mp3', './songs/popcorn2.mp3', './songs/popcorn3.mp3', './songs/popcorn4.mp3', './songs/popcorn5.mp3', './songs/song4.mp3'];
+// what the record label shows for each song above (same order): [title, artist]
+const PARTY_NAMES = [['Good Days', 'SZA'], ['Hold on Love', 'Dan Balan'], ['Toxic', 'Kehlani'], ['Soon we\'ll be found', 'Sia'], ['Don\'t Wait', 'Mapei'], ['Avalon', 'Amethystium'], ['Pink + White', 'Frank Ocean']];
+
+PARTY.slice(0, 2).forEach(f => { const p = new Audio(); p.preload = 'auto'; p.src = f; });
+
 function startAfterparty() {
   toast('Now playing the afterparty... 🍿'); party = new Audio(); partyIdx = 0; partyFails = 0;
-  const next = () => { if (!party) return; party.src = PARTY[partyIdx % PARTY.length]; partyIdx++; party.play().then(() => { partyFails = 0; turntable.classList.add('playing'); $('#vTitle').textContent = 'afterparty'; $('#vArtist').textContent = 'on loop'; hb.duck(); }).catch(() => { if (++partyFails < PARTY.length) next(); else stopAfterparty(); }); };
+  const next = () => { if (!party) return; const pi = partyIdx % PARTY.length; party.src = PARTY[pi]; partyIdx++; { const nx = new Audio(); nx.preload = 'auto'; nx.src = PARTY[partyIdx % PARTY.length]; } party.play().then(() => { partyFails = 0; turntable.classList.add('playing'); $('#vTitle').textContent = PARTY_NAMES[pi][0]; $('#vArtist').textContent = PARTY_NAMES[pi][1]; hb.duck(); }).catch(() => { if (++partyFails < PARTY.length) next(); else stopAfterparty(); }); };
   party.addEventListener('ended', next); party.addEventListener('error', () => { if (++partyFails < PARTY.length) next(); else stopAfterparty(); });
   next();
 }
