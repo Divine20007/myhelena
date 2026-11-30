@@ -342,6 +342,13 @@ body.entered .ht-line:nth-child(2){animation-delay:.15s}body.entered .ht-line:nt
 .note-body em{color:var(--pink2)}.note-body strong{color:#fff}
 .type-cursor{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--butter);box-shadow:0 0 8px var(--butter);animation:blink .7s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
+.back-stars{display:none;margin:22px auto 0;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;border:1px solid rgba(255,211,107,.5);background:rgba(255,211,107,.08);color:var(--butter);font-family:var(--mono);font-size:12px;letter-spacing:.2em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.back-stars.show{display:flex;animation:bsGlow 2.2s ease-in-out infinite,bsIn .6s var(--ease) both}
+.back-stars .bs-arrow{font-size:18px;line-height:1;animation:bsBob 1.4s ease-in-out infinite}
+.back-stars:active{transform:scale(.96)}
+@keyframes bsGlow{0%,100%{box-shadow:0 0 10px rgba(255,211,107,.25)}50%{box-shadow:0 0 26px rgba(255,211,107,.7),0 0 6px rgba(255,211,107,.6) inset}}
+@keyframes bsBob{50%{transform:translateY(-4px)}}
+@keyframes bsIn{from{opacity:0;transform:translateY(10px)}}
 .note-sign{font-family:var(--hand);color:var(--pink2);text-align:right;font-size:20px;margin-top:14px}
 
 /* ---------- JAR ---------- */

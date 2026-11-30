@@ -616,8 +616,10 @@ pmBuild();
   });
 })();
 const starNote = $('#starNote'), noteTitle = $('#noteTitle'), noteBody = $('#noteBody'), noteKicker = $('#noteKicker');
+const backStars = $('#backStars');
+backStars.addEventListener('click', () => { const sky = document.querySelector('#starSection .sky-wrap'); if (sky) sky.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 async function showNote(i) {
-  const n = window.STAR_NOTES[i]; state.typing = true;
+  const n = window.STAR_NOTES[i]; state.typing = true; backStars.classList.remove('show');
   starNote.classList.add('show'); noteKicker.textContent = i === 7 ? 'star 8 of 8 · the last one' : `star ${i + 1} of 8`; noteTitle.textContent = n.title; noteBody.innerHTML = '';
   const r = starNote.getBoundingClientRect(); if (r.top > innerHeight * 0.85) scrollBy({ top: Math.min(r.top - innerHeight * 0.5, 400), behavior: 'smooth' });
   const tpl = document.createElement('div'); tpl.innerHTML = n.body;
@@ -640,6 +642,7 @@ async function showNote(i) {
   for (const p of Array.from(tpl.children)) { const np = document.createElement('p'); noteBody.appendChild(np); await typeInto(p, np); await wait(400); }
   cur.remove(); const s = document.createElement('div'); s.className = 'note-sign'; s.textContent = '— Cee'; noteBody.appendChild(s);
   state.typing = false; chime(1175, 1, 0.05);
+backStars.classList.add('show');
 }
 
 /* ================= REASONS JAR ================= */
