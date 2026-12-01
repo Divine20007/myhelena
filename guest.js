@@ -7,7 +7,7 @@
 'use strict';
 
 /* The three names that see everything (lowercase). */
-const FAMILY = ['helena', 'cee', 'divine'];
+const FAMILY = ['helena18', 'cee19', 'divine19'];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
