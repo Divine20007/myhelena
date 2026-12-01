@@ -94,7 +94,7 @@ function applyGuest() {
   /* (1) "Before you step inside" explains why some parts are hidden */
   safe('intro', () => {
     const t = $('#introText');
-    t.innerHTML = wdify('Hi ' + visitor + '! A few parts of this site were written privately for Helena, so some things will be hidden or locked for you, like certain notes, the letter and the candles. Everything else is open, so take your time and enjoy it. 🤍');
+    t.innerHTML = wdify('Hi ' + visitor + '! A few parts of this site were written privately for Helena, so some things will be hidden or locked for you. Everything else is open, so take your time and enjoy it. 🤍');
   });
 
   /* (2) birthday wish stops after "oh. There she is." */
