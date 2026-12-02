@@ -174,8 +174,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 /* the old "Your voice" text lives in index.html; blank it at runtime and update the lock card wording */
 safe('vaultText', () => {
   const vc = $('#voiceContent'); if (vc) vc.innerHTML = '';
-  const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'Only one key:<br>The words I whispered to you.';
-  const i = $('#nameInput'); if (i) i.placeholder = 'Whisper it here…';
+  const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'Only one key:<br>Your name, your number,<br>then what I\'m giving you.';
+  const i = $('#nameInput'); if (i) i.placeholder = 'all one word, no spaces';
 });
 
 /* (4) the cake: blowing and the mic button */
@@ -318,49 +318,67 @@ document.addEventListener('click', e => {
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TITLE = 'Where My Heart Is At';
-const POP = { love: '💗', heart: '💞', girlfriend: '🌸', boyfriend: '💌', nervous: '😳', honest: '🤍', honestly: '🤍', real: '✨', crush: '💘', feelings: '💓', care: '🫶', respect: '🤝' };
+const TG = 'https://t.me/qonnur';
+const POP = { love: '💗', heart: '💞', girlfriend: '🌸', boyfriend: '💌', nervous: '😳', honest: '🤍', honestly: '🤍', real: '✨', crush: '💘', feelings: '💓', care: '🫶', hear: '👂' };
 const EMPH = new RegExp('^(' + Object.keys(POP).join('|') + ')$', 'i');
+const PENTA = [784, 880, 988, 1175, 1319, 1568];
+const VAULT_HINT = 'Only one key:<br>Your name, your number,<br>then what I\'m giving you.';
 
 const sm = document.createElement('div');
 sm.id = 'sm'; sm.className = 'sm sm-keep'; sm.hidden = true;
 sm.innerHTML =
+  '<div class="sm-aurora" aria-hidden="true"><i></i><i></i><i></i></div>' +
   '<canvas id="smFx" aria-hidden="true"></canvas>' +
-  '<div class="sm-stage">' +
+  '<div class="sm-flash" id="smFlash" aria-hidden="true"></div>' +
+  '<div class="sm-stage" id="smStage">' +
     '<div id="smLock"></div>' +
     '<article class="sm-paper" id="smPaper" hidden aria-live="polite">' +
       '<div class="sm-seal" aria-hidden="true">💌</div>' +
       '<p class="sm-eyebrow">Opened only for you</p>' +
-      '<h2 class="sm-title chrome" id="smTitle" aria-label="' + TITLE + '"></h2>' +
+      '<h2 class="sm-title" id="smTitle" aria-label="' + TITLE + '"></h2>' +
       '<div class="sm-body" id="smBody"></div>' +
-      '<p class="sm-end" id="smEnd" aria-hidden="true"></p>' +
-      '<button class="btn btn-candy sm-close" id="smClose" type="button" hidden><span>Close</span></button>' +
+      '<div class="sm-actions" id="smActions">' +
+        '<a class="btn btn-candy sm-reply" id="smReply" href="' + TG + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Reply to me</span></a>' +
+        '<button class="btn btn-candy sm-close" id="smClose" type="button" hidden><span>Close</span></button>' +
+      '</div>' +
     '</article>' +
   '</div>';
 document.body.appendChild(sm);
-const smPaper = $('#smPaper'), smBody = $('#smBody'), smTitle = $('#smTitle'), smEnd = $('#smEnd'), smFx = $('#smFx');
+const smPaper = $('#smPaper'), smBody = $('#smBody'), smTitle = $('#smTitle'), smFx = $('#smFx'), smStage = $('#smStage'), smFlash = $('#smFlash'), smActions = $('#smActions');
 
-/* --- tiny sound kit (own AudioContext, created on the unlock tap) --- */
+/* --- sound kit (own AudioContext, created on a tap) --- */
 let sa = null;
 function soundOn() { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sa = sa || new AC(); if (sa.state === 'suspended') sa.resume(); } catch (e) {} }
 function tone(f, d, v, at, type) { try { if (!sa) return; const o = sa.createOscillator(), g = sa.createGain(); o.type = type || 'sine'; o.frequency.value = f; const t = sa.currentTime + (at || 0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(sa.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
-const sparkle = () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 1.1, 0.03, i * 0.07));
+const sparkle = () => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, 1.3, 0.03, i * 0.08));
 const wrongSound = () => { tone(220, 0.4, 0.06, 0, 'triangle'); tone(196, 0.5, 0.06, 0.12, 'triangle'); };
 
-/* --- floating hearts and sparkles behind the letter --- */
-const fx = { on: false, raf: 0, p: [], last: 0, ctx: null, W: 0, H: 0 };
+/* --- background song for the message-only page (replaces the birthday tune) --- */
+let bgm = null;
+function startBgm() {
+  try {
+    if (!bgm) { bgm = new Audio('./songs/popcorn3.mp3'); bgm.loop = true; bgm.volume = 0.55; }
+    const p = bgm.play();
+    if (p && p.catch) p.catch(() => {
+      const kick = () => { bgm.play().catch(() => {}); ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, kick, true)); };
+      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, kick, true));
+    });
+  } catch (e) {}
+}
+
+/* --- floating hearts and sparkles --- */
+const fx = { on: false, raf: 0, p: [], last: 0, ctx: null, W: 0, H: 0, spawn: null, burst: null };
+function fxSize() { const dpr = Math.min(devicePixelRatio || 1, 2); fx.W = innerWidth; fx.H = innerHeight; smFx.width = fx.W * dpr; smFx.height = fx.H * dpr; fx.ctx = smFx.getContext('2d'); fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 function fxStart() {
-  if (reduceMotion || fx.on) return; fx.on = true;
-  const dpr = Math.min(devicePixelRatio || 1, 2); fx.W = innerWidth; fx.H = innerHeight; smFx.width = fx.W * dpr; smFx.height = fx.H * dpr; fx.ctx = smFx.getContext('2d'); fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  addEventListener('resize', fxResize);
-  const GL = ['♥', '♥', '♥', '✦', '❀'], COL = ['255,79,163', '255,140,198', '255,211,107', '180,107,255', '255,255,255'];
-  const spawn = (x, y, burst) => { const a = burst ? rand(0, 6.28) : -1.57 + rand(-0.4, 0.4), sp = burst ? rand(1.5, 5) : rand(0.5, 1.6); fx.p.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rand(10, burst ? 26 : 30), g: GL[(Math.random() * GL.length) | 0], c: COL[(Math.random() * COL.length) | 0], life: 0, max: rand(180, 420), w: rand(0, 6.28) }); if (fx.p.length > 220) fx.p.shift(); };
-  fx.spawn = spawn;
-  fx.burst = (x, y, n) => { for (let i = 0; i < n; i++) spawn(x, y, true); };
+  if (reduceMotion || fx.on) return; fx.on = true; fxSize(); addEventListener('resize', fxSize);
+  const GL = ['♥', '♥', '♥', '✦', '❀', '✧'], COL = ['255,79,163', '255,140,198', '255,211,107', '180,107,255', '255,255,255', '95,212,255'];
+  const spawn = (x, y, burst) => { const a = burst ? rand(0, 6.28) : -1.57 + rand(-0.4, 0.4), sp = burst ? rand(1.5, 5) : rand(0.5, 1.6); fx.p.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rand(10, burst ? 26 : 30), g: GL[(Math.random() * GL.length) | 0], c: COL[(Math.random() * COL.length) | 0], life: 0, max: rand(180, 420), w: rand(0, 6.28) }); if (fx.p.length > 260) fx.p.shift(); };
+  fx.spawn = spawn; fx.burst = (x, y, n) => { for (let i = 0; i < n; i++) spawn(x, y, true); };
   fx.last = performance.now();
   const frame = now => {
     if (!fx.on) return; const dt = Math.min(2.5, (now - fx.last) / 16.67 || 1); fx.last = now;
     const c = fx.ctx; c.clearRect(0, 0, fx.W, fx.H);
-    if (Math.random() < 0.22 * dt) spawn(rand(0, fx.W), fx.H + 20, false);
+    if (Math.random() < 0.25 * dt) spawn(rand(0, fx.W), fx.H + 20, false);
     for (let i = fx.p.length - 1; i >= 0; i--) {
       const p = fx.p[i]; p.life += dt; p.x += (p.vx + Math.sin(p.life / 28 + p.w) * 0.5) * dt; p.y += p.vy * dt; p.vx *= 0.99;
       const k = 1 - p.life / p.max; if (k <= 0 || p.y < -40) { fx.p.splice(i, 1); continue; }
@@ -370,15 +388,22 @@ function fxStart() {
   };
   fx.raf = requestAnimationFrame(frame);
 }
-function fxResize() { if (!fx.on) return; const dpr = Math.min(devicePixelRatio || 1, 2); fx.W = innerWidth; fx.H = innerHeight; smFx.width = fx.W * dpr; smFx.height = fx.H * dpr; fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-function fxStop() { fx.on = false; cancelAnimationFrame(fx.raf); removeEventListener('resize', fxResize); fx.p = []; if (fx.ctx) fx.ctx.clearRect(0, 0, fx.W, fx.H); }
+function fxStop() { fx.on = false; cancelAnimationFrame(fx.raf); removeEventListener('resize', fxSize); fx.p = []; if (fx.ctx) fx.ctx.clearRect(0, 0, fx.W, fx.H); }
+function ring(x, y, delay, color) {
+  const r = document.createElement('i'); r.className = 'sm-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.animationDelay = (delay || 0) + 's'; if (color) r.style.borderColor = color;
+  sm.appendChild(r); setTimeout(() => r.remove(), 2600 + (delay || 0) * 1000);
+}
+function popEmoji(ch, x, y) {
+  const e = document.createElement('span'); e.className = 'sm-pop'; e.textContent = ch; e.style.left = x + 'px'; e.style.top = y + 'px';
+  sm.appendChild(e); setTimeout(() => e.remove(), 2200);
+}
 
 /* --- unlock attempt (used by the in-site vault and by the message-only page) --- */
 let attempting = false;
 async function attempt(ui, closable) {
   if (attempting) return;
   const pw = ui.input.value.trim();
-  if (!pw) { ui.err.textContent = 'Whisper something first 🥹'; shake(ui.card); return; }
+  if (!pw) { ui.err.textContent = 'Type the key first 🥹'; shake(ui.card); return; }
   if (!canCrypto()) { ui.err.textContent = 'This page needs a secure (https) connection to open.'; return; }
   attempting = true; ui.btn.disabled = true; ui.err.textContent = ''; soundOn();
   const label = ui.btn.querySelector('span'), was = label ? label.textContent : ''; if (label) label.textContent = 'Unveiling…';
@@ -395,15 +420,24 @@ async function reveal(paras, ui, closable) {
   if (revealing) return; revealing = true; skip = false;
   sm.hidden = false; sm.classList.toggle('sm-site', !secretMode); void sm.offsetWidth; sm.classList.add('on');
   fxStart();
-  // 1. the padlock opens
-  const lockCard = ui.card;
-  lockCard.classList.add('open'); sparkle(); tone(523, 1.4, 0.05, 0.1); tone(784, 1.4, 0.05, 0.25);
-  if (!reduceMotion) { const r = $('.padlock', lockCard).getBoundingClientRect(); setTimeout(() => fx.burst && fx.burst(r.left + r.width / 2, r.top + r.height / 2, 46), 700); }
-  await sleep(reduceMotion ? 200 : 1700);
-  lockCard.classList.add('gone'); await sleep(reduceMotion ? 50 : 800);
-  lockCard.style.visibility = 'hidden'; if (secretMode) lockCard.style.display = 'none';
-  // 2. the letter appears
-  smBody.innerHTML = ''; smTitle.textContent = ''; smEnd.textContent = ''; smEnd.classList.remove('on'); $('#smClose').hidden = true;
+  const lockCard = ui.card, rm = reduceMotion;
+  // 1. the heart-lock opens: flash, shockwaves, burst
+  lockCard.classList.add('open'); sparkle(); tone(523, 1.6, 0.05, 0.1); tone(659, 1.6, 0.04, 0.22); tone(784, 1.8, 0.05, 0.34);
+  if (!rm) {
+    const r = $('.padlock', lockCard).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    setTimeout(() => {
+      smFlash.classList.remove('go'); void smFlash.offsetWidth; smFlash.classList.add('go');
+      smStage.classList.add('bump'); setTimeout(() => smStage.classList.remove('bump'), 700);
+      ring(cx, cy, 0); ring(cx, cy, 0.18, 'rgba(255,211,107,.8)'); ring(cx, cy, 0.36, 'rgba(180,107,255,.8)');
+      fx.burst && fx.burst(cx, cy, 70);
+      [0, 1, 2, 3, 4].forEach(i => setTimeout(() => popEmoji(['💗', '✨', '💞', '🌸', '💌'][i], cx + rand(-90, 90), cy + rand(-40, 40)), i * 110));
+    }, 700);
+  }
+  await sleep(rm ? 200 : 1800);
+  lockCard.classList.add('gone'); await sleep(rm ? 50 : 800);
+  lockCard.style.visibility = 'hidden'; lockCard.style.display = 'none';
+  // 2. build the letter
+  smBody.innerHTML = ''; smTitle.innerHTML = ''; smActions.classList.remove('on'); $('#smClose').hidden = true;
   const words = [];
   paras.forEach(p => {
     const el = document.createElement('p'); el.className = 'sm-p';
@@ -411,62 +445,73 @@ async function reveal(paras, ui, closable) {
       if (!tok) return; if (/^\s+$/.test(tok)) { el.appendChild(document.createTextNode(' ')); return; }
       const sp = document.createElement('span'); sp.className = 'sw'; sp.textContent = tok;
       if (EMPH.test(tok.replace(/[^\p{L}]/gu, ''))) sp.classList.add('em');
-      el.appendChild(sp); words.push({ sp, pend: /[.!?]$/.test(tok) ? 420 : /[,;:]$/.test(tok) ? 170 : 0, last: false });
+      el.appendChild(sp); words.push({ sp, pend: /[.!?]$/.test(tok) ? 430 : /[,;:]$/.test(tok) ? 190 : 0 });
     });
     smBody.appendChild(el); words.push({ para: el });
   });
-  smPaper.hidden = false; smPaper.classList.remove('show'); void smPaper.offsetWidth; smPaper.classList.add('show');
+  const letters = [], chars = Array.from(TITLE);
+  chars.forEach((ch, i) => {
+    if (ch === ' ') { smTitle.appendChild(document.createTextNode(' ')); return; }
+    const s = document.createElement('span'); s.className = 'tl'; s.textContent = ch; const t = i / (chars.length - 1);
+    s.style.color = 'hsl(' + Math.round(335 - t * 85) + ' 100% ' + Math.round(82 - t * 6) + '%)'; smTitle.appendChild(s); letters.push(s);
+  });
+  
+  smPaper.hidden = false; smPaper.scrollTop = 0; smPaper.classList.remove('show', 'live', 'beat'); void smPaper.offsetWidth; smPaper.classList.add('show'); setTimeout(() => smPaper.classList.add('live'), 1500);
   smPaper.onclick = () => { skip = true; };
-  await sleep(reduceMotion ? 100 : 1100);
+  await sleep(rm ? 100 : 1200);
   // title, letter by letter
-  for (const ch of Array.from(TITLE)) { if (skip) break; smTitle.textContent += ch; if (ch !== ' ') tone(880 + Math.random() * 500, 0.25, 0.012); await sleep(reduceMotion ? 0 : 70); }
-  smTitle.textContent = TITLE; smTitle.classList.add('done');
-  await sleep(skip || reduceMotion ? 0 : 700);
-  // words
+  for (let i = 0; i < letters.length; i++) { letters[i].classList.add('on'); if (!skip && !rm) { tone(PENTA[i % PENTA.length], 0.5, 0.02); await sleep(65); } }
+  smTitle.classList.add('done');
+  await sleep(skip || rm ? 0 : 800);
+  // words, each one with a glow that follows the reading point
+  let prev = null;
   for (let i = 0; i < words.length; i++) {
-    const w = words[i];
-    if (w.para) { if (!skip && !reduceMotion) { smPaper.scrollTo({ top: smPaper.scrollHeight, behavior: 'smooth' }); await sleep(650); } continue; }
-    w.sp.classList.add('on');
-    if (w.sp.classList.contains('em') && !reduceMotion) {
-      const r = w.sp.getBoundingClientRect(), key = w.sp.textContent.replace(/[^\p{L}]/gu, '').toLowerCase();
-      popEmoji(POP[key] || '💗', r.left + r.width / 2, r.top); tone(1319, 0.9, 0.03); if (fx.burst) fx.burst(r.left + r.width / 2, r.top, 8);
+    const w = words[i]; if (w.para) { if (!skip && !rm) await sleep(520); continue; }
+    w.sp.classList.add('on', 'cur'); if (prev) prev.classList.remove('cur'); prev = w.sp;
+    if (!rm) {
+      const r = w.sp.getBoundingClientRect(), pr = smPaper.getBoundingClientRect();
+      if (r.bottom > pr.bottom - 120) smPaper.scrollBy({ top: r.bottom - (pr.bottom - 120) + 70, behavior: 'smooth' });
+      if (!skip) { if (i % 2 === 0) tone(PENTA[(i / 2 | 0) % PENTA.length], 0.7, 0.012); if (fx.spawn && i % 3 === 0) fx.spawn(r.left + r.width / 2, r.bottom, false); }
+      if (w.sp.classList.contains('em')) {
+        const key = w.sp.textContent.replace(/[^\p{L}]/gu, '').toLowerCase();
+        popEmoji(POP[key] || '💗', r.left + r.width / 2, r.top); tone(1319, 0.9, 0.03); tone(1760, 1, 0.02, 0.08);
+        fx.burst && fx.burst(r.left + r.width / 2, r.top, 10); ring(r.left + r.width / 2, r.top + r.height / 2, 0, 'rgba(255,140,198,.7)');
+        smPaper.classList.remove('beat'); void smPaper.offsetWidth; smPaper.classList.add('beat');
+      }
     }
-    if (!skip && !reduceMotion) { await sleep(62 + w.pend); }
+    if (!skip && !rm) await sleep(64 + w.pend);
   }
-  if (skip || reduceMotion) { $$('.sw', smBody).forEach(x => x.classList.add('on')); }
-  // 3. the ending
-  await sleep(skip || reduceMotion ? 0 : 500);
-  smEnd.textContent = '🤍 ✨ 🥺 ✨ 🤍'; smEnd.classList.add('on'); sparkle();
-  if (!reduceMotion && fx.burst) { fx.burst(innerWidth / 2, innerHeight * 0.55, 60); }
-  smPaper.scrollTo({ top: smPaper.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+  if (prev) prev.classList.remove('cur');
+  if (skip || rm) $$('.sw', smBody).forEach(x => x.classList.add('on'));
+  // 3. the ending: a reply button
+  await sleep(skip || rm ? 0 : 600);
+  sparkle(); if (!rm && fx.burst) { fx.burst(innerWidth / 2, innerHeight * 0.6, 70); ring(innerWidth / 2, innerHeight * 0.6, 0); }
   if (closable) { const cb = $('#smClose'); cb.hidden = false; cb.onclick = () => closeReveal(ui); }
+  smActions.classList.add('on');
+  smPaper.scrollTo({ top: smPaper.scrollHeight, behavior: rm ? 'auto' : 'smooth' });
   revealing = false;
-}
-function popEmoji(ch, x, y) {
-  const e = document.createElement('span'); e.className = 'sm-pop'; e.textContent = ch; e.style.left = x + 'px'; e.style.top = y + 'px';
-  sm.appendChild(e); setTimeout(() => e.remove(), 2200);
 }
 function closeReveal(ui) {                          // in-site vault only; the message-only page never closes
   sm.classList.remove('on'); fxStop();
-  setTimeout(() => { sm.hidden = true; smPaper.hidden = true; smPaper.classList.remove('show'); if (ui && ui.card) { ui.card.classList.remove('open', 'gone'); ui.card.style.visibility = ''; ui.card.style.display = ''; } }, 600);
+  setTimeout(() => { sm.hidden = true; smPaper.hidden = true; smPaper.classList.remove('show'); smActions.classList.remove('on'); if (ui && ui.card) { ui.card.classList.remove('open', 'gone'); ui.card.style.visibility = ''; ui.card.style.display = ''; } }, 600);
 }
 
 /* ================= 6. MESSAGE-ONLY MODE ================= */
 function enterSecretMode() {
   document.body.classList.add('secret-mode');
-  // lock card: a copy of the site's own vault, so it looks identical
+  if (window.__hb) window.__hb.start = function () {};   // no birthday tune on this page
+  startBgm();                                             // popcorn3 instead
   const src = $('#voiceLock'), host = $('#smLock');
   const card = src.cloneNode(true); card.removeAttribute('id'); card.classList.add('in'); card.classList.remove('reveal'); card.style.cssText = '';
   $$('[id]', card).forEach(n => n.removeAttribute('id'));
-  const title = $('.vault-title', card); if (title) title.innerHTML = 'Only one key:<br>The words I whispered to you.';
+  const title = $('.vault-title', card); if (title) title.innerHTML = VAULT_HINT;
   const input = $('input', card), btn = $('button', card), err = $('.lock-error', card);
-  input.placeholder = 'Whisper it here…'; input.value = ''; err.textContent = '';
+  input.placeholder = 'all one word, no spaces'; input.value = ''; err.textContent = '';
   host.appendChild(card);
   const ui = { card, input, btn, err };
   btn.addEventListener('click', () => attempt(ui, false));
   input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); attempt(ui, false); } });
-  sm.hidden = false; void sm.offsetWidth; sm.classList.add('on', 'sm-lockstage');
-  // walk into the site as if BEGIN then Enter were pressed, then freeze it behind the screen
+  sm.hidden = false; void sm.offsetWidth; sm.classList.add('on', 'sm-lockstage'); fxStart();
   $('#beginBtn').click();
   setTimeout(() => {
     $('#finalEnterBtn').click();
