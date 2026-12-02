@@ -174,7 +174,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 /* the old "Your voice" text lives in index.html; blank it at runtime and update the lock card wording */
 safe('vaultText', () => {
   const vc = $('#voiceContent'); if (vc) vc.innerHTML = '';
-  const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'Only one key:<br>Your name, your number,<br>then what I\'m giving you.';
+  const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'The key:<br>Your name, your age,<br>then what I\'m giving you.';
   const i = $('#nameInput'); if (i) i.placeholder = 'all one word, no spaces';
 });
 
