@@ -61,3 +61,42 @@
 @keyframes nhStamp{to{opacity:.95;transform:rotate(12deg) scale(1)}}
 @media (max-width:520px){.nh-stamp{top:9%;right:5%}}
 @media (prefers-reduced-motion:reduce){.gate-card,.gn-card,.gn-lock{animation:none;transition:none}}
+
+/* ---------- Message-only mode + the animated letter ---------- */
+html.sm-lock,html.sm-lock body{overflow:hidden!important;height:100%;overscroll-behavior:none;touch-action:none}
+body.secret-mode>*:not(.sm-keep):not(script):not(style):not(link){filter:blur(18px) brightness(.55) saturate(1.1);pointer-events:none!important;user-select:none;transition:filter .8s}
+body.secret-mode #introPopup,body.secret-mode .whisper,body.secret-mode #gate,body.secret-mode #gnotice{display:none!important}
+.sm{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,rgba(180,107,255,.25),transparent 60%),rgba(8,6,24,.45);opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;overflow:hidden}
+.sm.on{opacity:1;visibility:visible}
+#smFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sm-stage{position:relative;z-index:2;width:min(560px,100%);max-height:100%;display:grid;place-items:center}
+#smLock{width:100%}
+#smLock .vault{max-width:520px;margin:0 auto}
+#smLock .vault.reveal{opacity:1;transform:none}
+.sm-paper{position:relative;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center;padding:48px clamp(22px,5vw,46px) 38px;border-radius:34px;
+  background:radial-gradient(circle at 50% 0%,rgba(255,140,198,.28),transparent 60%),linear-gradient(170deg,#2a1d66,#130e36);border:1px solid rgba(255,140,198,.4);
+  box-shadow:0 0 110px rgba(255,79,163,.4),inset 0 1px 0 rgba(255,255,255,.14);transform:translateY(60px) scale(.9) rotate(-2deg);opacity:0;scrollbar-width:none}
+.sm-paper::-webkit-scrollbar{display:none}
+.sm-paper.show{animation:smPaperIn 1.1s var(--spring) forwards}
+@keyframes smPaperIn{to{transform:none;opacity:1}}
+.sm-seal{font-size:42px;display:inline-block;animation:smBob 2.8s ease-in-out infinite;filter:drop-shadow(0 8px 18px rgba(255,79,163,.6))}
+@keyframes smBob{50%{transform:translateY(-6px) rotate(-8deg) scale(1.08)}}
+.sm-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--butter);margin:10px 0 8px}
+.sm-title{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(30px,7.5vw,46px);line-height:1.1;margin:0 0 24px;min-height:1.2em}
+.sm-title.done{animation:smGlow 3s ease-in-out infinite}
+@keyframes smGlow{50%{filter:drop-shadow(0 4px 34px rgba(255,140,198,.8))}}
+.sm-body{text-align:left}
+.sm-p{font-size:clamp(16px,4.2vw,18.5px);line-height:1.75;color:var(--ink);margin:0 0 20px}
+.sw{display:inline-block;opacity:0;transform:translateY(14px) rotate(3deg) scale(.9);filter:blur(7px);transition:opacity .6s,transform .7s var(--spring),filter .6s}
+.sw.on{opacity:1;transform:none;filter:none}
+.sw.em{position:relative}
+.sw.em.on{color:var(--pink2);font-weight:700;animation:smEm 1.4s ease-out;text-shadow:0 0 18px rgba(255,79,163,.55)}
+@keyframes smEm{0%{transform:scale(1.6) rotate(-4deg)}60%{transform:scale(.95)}100%{transform:none}}
+.sm-pop{position:fixed;z-index:5;font-size:28px;pointer-events:none;transform:translate(-50%,0);animation:smPop 2.1s ease-out forwards}
+@keyframes smPop{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-90px) scale(.9) rotate(14deg)}}
+.sm-end{font-size:26px;letter-spacing:.3em;margin:10px 0 6px;opacity:0;transform:scale(.6);transition:opacity .8s,transform .9s var(--spring)}
+.sm-end.on{opacity:1;transform:none}
+.sm-close{margin-top:14px}
+.sm-lockstage .sm-stage{margin:auto}
+@media (prefers-reduced-motion:reduce){.sw,.sm-paper,.sm-end{transition:none;animation:none!important}.sm-paper.show{opacity:1;transform:none}.sm-seal,.sm-title.done{animation:none}}
+.sm-close[hidden]{display:none!important}
