@@ -132,3 +132,5 @@ body.secret-mode #introPopup,body.secret-mode .whisper,body.secret-mode #gate,bo
 .sm-close[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.sw,.sm-paper,.sm-actions,.tl{transition:none;animation:none!important}.sw{opacity:1;transform:none;filter:none}.tl{opacity:1;transform:none;filter:none}.sm-paper.show{opacity:1;transform:none}.sm-aurora i,.sm-seal,.sm-reply{animation:none}.sm-actions{opacity:1;pointer-events:auto;transform:none}}
 .sm .sm-title{opacity:1!important;transform:none!important;visibility:visible!important}
+
+.gate-fine{margin:-4px 0 16px;font-size:12px;line-height:1.5;color:var(--ink3)}

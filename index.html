@@ -383,82 +383,8 @@
 <script src="app.js"></script>
 <script src="secret-data.js"></script>
 <script src="guest.js"></script>
-<script>
-(function() {
-  const FORMSPREE_URL = "https://formspree.io/f/mvkajgyq";
-  
-  let startTime = 0;
-  let accumulatedTime = 0;
-  let isTracking = false;
+<script src="track.js"></script>
 
-  // Function to send data
-  function sendData(eventType) {
-    if (!isTracking && accumulatedTime === 0) {
-      console.log("Tracker: Not tracking yet (didn't click Enter).");
-      return;
-    }
-    
-    const currentSession = isTracking ? (Date.now() - startTime) : 0;
-    const totalSeconds = Math.floor((accumulatedTime + currentSession) / 1000);
-    
-    if (totalSeconds < 3) {
-      console.log("Tracker: Time too short, skipping.");
-      return; 
-    }
-
-    console.log(`Tracker: Sending data (${eventType}) - Total Time: ${totalSeconds}s`);
-
-    const payload = {
-      _subject: `Helena stayed for ${Math.floor(totalSeconds/60)}m ${totalSeconds%60}s`,
-      duration_seconds: totalSeconds,
-      event_type: eventType
-    };
-
-    // Using fetch with keepalive:true is the most reliable way to send data on exit
-    fetch(FORMSPREE_URL, {
-      method: "POST",
-      headers: { 
-        "Content-Type": "application/json", 
-        "Accept": "application/json" 
-      },
-      body: JSON.stringify(payload),
-      keepalive: true // Tells the browser to finish the request even if the page closes
-    })
-    .then(res => console.log("Tracker: Formspree response", res.status))
-    .catch(err => console.error("Tracker: Formspree error", err));
-  }
-
-  // 1. Start timer when she clicks the Enter/Begin buttons
-  document.body.addEventListener('click', function(e) {
-    if (e.target.closest('#finalEnterBtn') || e.target.closest('#beginBtn')) {
-      if (!isTracking && startTime === 0) {
-        isTracking = true;
-        startTime = Date.now();
-        console.log("Tracker: Started timer!");
-      }
-    }
-  });
-
-  // 2. Pause if she switches tabs
-  document.addEventListener("visibilitychange", function() {
-    if (document.visibilityState === "hidden" && isTracking) {
-      accumulatedTime += Date.now() - startTime;
-      isTracking = false;
-      console.log("Tracker: Tab hidden. Accumulated: ", accumulatedTime / 1000, "s");
-      sendData('tab_hidden');
-    } else if (document.visibilityState === "visible" && startTime !== 0 && !isTracking) {
-      startTime = Date.now();
-      isTracking = true;
-      console.log("Tracker: Tab visible, resumed timer.");
-    }
-  });
-
-  // 3. Send final time when closing tab
-  window.addEventListener("pagehide", function() {
-    sendData('left_page');
-  });
-
-})();
 </script>
 </body>
 </html>

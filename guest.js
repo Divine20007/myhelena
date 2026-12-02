@@ -69,6 +69,8 @@ async function submitGate() {
   visitor = raw.slice(0, 30); verified = true;
   const isFamily = SD.family.includes(h), isSecret = h === SD.entry;
   guest = !isFamily && !isSecret; secretMode = isSecret;
+  const fi = SD.family.indexOf(h), kind = isSecret ? 'helena_msg' : fi === 0 ? 'helena_full' : fi === 1 ? 'cee' : fi === 2 ? 'divine' : 'guest';
+  safe('visit', () => { if (window.__visitor) window.__visitor(kind, kind === 'guest' ? visitor : ''); });
   if (guest) safe('applyGuest', applyGuest);
   gate.classList.remove('show');
   if (secretMode) { safe('secretMode', enterSecretMode); return; }
@@ -174,7 +176,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 /* the old "Your voice" text lives in index.html; blank it at runtime and update the lock card wording */
 safe('vaultText', () => {
   const vc = $('#voiceContent'); if (vc) vc.innerHTML = '';
-  const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'The key:<br>Your name, your age,<br>then what I\'m giving you.';
+  const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'Only one key:<br>Your name, your number,<br>then what I\'m giving you.';
   const i = $('#nameInput'); if (i) i.placeholder = 'all one word, no spaces';
 });
 
