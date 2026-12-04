@@ -48,6 +48,7 @@ gate.innerHTML =
     '<p class="gate-s">Tell me your name and I\'ll show you around.</p>' +
     '<input class="gate-in" id="gateName" type="text" maxlength="30" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name">' +
     '<p class="gate-err" id="gateErr" aria-live="polite"></p>' +
+    '<p class="gate-fine">Your name is only used for my little visitor counter.</p>' +
     '<button class="btn btn-candy" id="gateGo" type="button"><span>Continue</span></button>' +
   '</div>';
 document.body.appendChild(gate);
@@ -340,7 +341,6 @@ sm.innerHTML =
       '<h2 class="sm-title" id="smTitle" aria-label="' + TITLE + '"></h2>' +
       '<div class="sm-body" id="smBody"></div>' +
       '<div class="sm-actions" id="smActions">' +
-        '<a class="btn btn-candy sm-reply" id="smReply" href="' + TG + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Reply to me</span></a>' +
         '<button class="btn btn-candy sm-close" id="smClose" type="button" hidden><span>Close</span></button>' +
       '</div>' +
     '</article>' +
