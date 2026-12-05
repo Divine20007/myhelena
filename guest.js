@@ -340,13 +340,18 @@ sm.innerHTML =
       '<p class="sm-eyebrow">Opened only for you</p>' +
       '<h2 class="sm-title" id="smTitle" aria-label="' + TITLE + '"></h2>' +
       '<div class="sm-body" id="smBody"></div>' +
+      '<div class="sm-nav" id="smNav">' +
+        '<button class="sm-arrow sm-prev" id="smPrev" type="button" aria-label="Older note">&larr;</button>' +
+        '<span class="sm-navlabel" id="smNavLabel"></span>' +
+        '<button class="sm-arrow sm-next" id="smNext" type="button" aria-label="Newer note">&rarr;</button>' +
+      '</div>' +
       '<div class="sm-actions" id="smActions">' +
         '<button class="btn btn-candy sm-close" id="smClose" type="button" hidden><span>Close</span></button>' +
       '</div>' +
     '</article>' +
   '</div>';
 document.body.appendChild(sm);
-const smPaper = $('#smPaper'), smBody = $('#smBody'), smTitle = $('#smTitle'), smFx = $('#smFx'), smStage = $('#smStage'), smFlash = $('#smFlash'), smActions = $('#smActions');
+const smPaper = $('#smPaper'), smBody = $('#smBody'), smTitle = $('#smTitle'), smFx = $('#smFx'), smStage = $('#smStage'), smFlash = $('#smFlash'), smActions = $('#smActions'), smNav = $('#smNav'), smPrev = $('#smPrev'), smNext = $('#smNext'), smNavLabel = $('#smNavLabel');
 
 /* --- sound kit (own AudioContext, created on a tap) --- */
 let sa = null;
@@ -413,35 +418,30 @@ async function attempt(ui, closable) {
   attempting = false; ui.btn.disabled = false; if (label) label.textContent = was;
   if (!data) { ui.err.textContent = "That's not it. Try again. 🥹"; shake(ui.card); wrongSound(); ui.input.value = ''; return; }
   ui.input.value = ''; ui.err.textContent = '';
-  reveal(data.p, ui, closable);
+  entriesState.list = Array.isArray(data.entries) ? data.entries : [{ title: '', p: data.p || [] }];
+  entriesState.ui = ui; entriesState.closable = closable;
+  reveal(entriesState.list.length - 1, true);
 }
 
-/* --- the reveal --- */
-let revealing = false, skip = false;
-async function reveal(paras, ui, closable) {
-  if (revealing) return; revealing = true; skip = false;
-  sm.hidden = false; sm.classList.toggle('sm-site', !secretMode); void sm.offsetWidth; sm.classList.add('on');
-  fxStart();
-  const lockCard = ui.card, rm = reduceMotion;
-  // 1. the heart-lock opens: flash, shockwaves, burst
-  lockCard.classList.add('open'); sparkle(); tone(523, 1.6, 0.05, 0.1); tone(659, 1.6, 0.04, 0.22); tone(784, 1.8, 0.05, 0.34);
-  if (!rm) {
-    const r = $('.padlock', lockCard).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    setTimeout(() => {
-      smFlash.classList.remove('go'); void smFlash.offsetWidth; smFlash.classList.add('go');
-      smStage.classList.add('bump'); setTimeout(() => smStage.classList.remove('bump'), 700);
-      ring(cx, cy, 0); ring(cx, cy, 0.18, 'rgba(255,211,107,.8)'); ring(cx, cy, 0.36, 'rgba(180,107,255,.8)');
-      fx.burst && fx.burst(cx, cy, 70);
-      [0, 1, 2, 3, 4].forEach(i => setTimeout(() => popEmoji(['💗', '✨', '💞', '🌸', '💌'][i], cx + rand(-90, 90), cy + rand(-40, 40)), i * 110));
-    }, 700);
-  }
-  await sleep(rm ? 200 : 1800);
-  lockCard.classList.add('gone'); await sleep(rm ? 50 : 800);
-  lockCard.style.visibility = 'hidden'; lockCard.style.display = 'none';
-  // 2. build the letter
-  smBody.innerHTML = ''; smTitle.innerHTML = ''; smActions.classList.remove('on'); $('#smClose').hidden = true;
+/* --- the reveal: each unlocked note is one "entry" {title, p:[paragraphs]}. entriesState.list holds
+   them oldest-first; she lands on the newest, and the left arrow steps back through older ones. --- */
+let revealing = false, skip = false, switching = false;
+const entriesState = { list: [], idx: 0, ui: null, closable: false };
+
+function buildTitle(host, title) {
+  host.innerHTML = '';
+  const letters = [], chars = Array.from(title || TITLE);
+  chars.forEach((ch, i) => {
+    if (ch === ' ') { host.appendChild(document.createTextNode(' ')); return; }
+    const s = document.createElement('span'); s.className = 'tl'; s.textContent = ch; const t = chars.length > 1 ? i / (chars.length - 1) : 0;
+    s.style.color = 'hsl(' + Math.round(335 - t * 85) + ' 100% ' + Math.round(82 - t * 6) + '%)'; host.appendChild(s); letters.push(s);
+  });
+  return letters;
+}
+function buildWords(host, paras) {
+  host.innerHTML = '';
   const words = [];
-  paras.forEach(p => {
+  (paras || []).forEach(p => {
     const el = document.createElement('p'); el.className = 'sm-p';
     p.split(/(\s+)/).forEach(tok => {
       if (!tok) return; if (/^\s+$/.test(tok)) { el.appendChild(document.createTextNode(' ')); return; }
@@ -449,18 +449,54 @@ async function reveal(paras, ui, closable) {
       if (EMPH.test(tok.replace(/[^\p{L}]/gu, ''))) sp.classList.add('em');
       el.appendChild(sp); words.push({ sp, pend: /[.!?]$/.test(tok) ? 430 : /[,;:]$/.test(tok) ? 190 : 0 });
     });
-    smBody.appendChild(el); words.push({ para: el });
+    host.appendChild(el); words.push({ para: el });
   });
-  const letters = [], chars = Array.from(TITLE);
-  chars.forEach((ch, i) => {
-    if (ch === ' ') { smTitle.appendChild(document.createTextNode(' ')); return; }
-    const s = document.createElement('span'); s.className = 'tl'; s.textContent = ch; const t = i / (chars.length - 1);
-    s.style.color = 'hsl(' + Math.round(335 - t * 85) + ' 100% ' + Math.round(82 - t * 6) + '%)'; smTitle.appendChild(s); letters.push(s);
-  });
-  
-  smPaper.hidden = false; smPaper.scrollTop = 0; smPaper.classList.remove('show', 'live', 'beat'); void smPaper.offsetWidth; smPaper.classList.add('show'); setTimeout(() => smPaper.classList.add('live'), 1500);
-  smPaper.onclick = () => { skip = true; };
-  await sleep(rm ? 100 : 1200);
+  return words;
+}
+function updateNav() {
+  const n = entriesState.list.length;
+  smNav.hidden = n <= 1;
+  if (n <= 1) return;
+  smPrev.hidden = entriesState.idx <= 0;
+  smNext.hidden = entriesState.idx >= n - 1;
+  smNavLabel.textContent = (entriesState.idx + 1) + ' / ' + n;
+}
+
+async function reveal(idx, firstTime) {
+  if (revealing) return; revealing = true; skip = false;
+  entriesState.idx = idx;
+  const entry = entriesState.list[idx] || { title: '', p: [] };
+  const ui = entriesState.ui, closable = entriesState.closable, rm = reduceMotion;
+  sm.hidden = false; sm.classList.toggle('sm-site', !secretMode); void sm.offsetWidth; sm.classList.add('on');
+  fxStart();
+  if (firstTime) {
+    const lockCard = ui.card;
+    // 1. the heart-lock opens: flash, shockwaves, burst
+    lockCard.classList.add('open'); sparkle(); tone(523, 1.6, 0.05, 0.1); tone(659, 1.6, 0.04, 0.22); tone(784, 1.8, 0.05, 0.34);
+    if (!rm) {
+      const r = $('.padlock', lockCard).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      setTimeout(() => {
+        smFlash.classList.remove('go'); void smFlash.offsetWidth; smFlash.classList.add('go');
+        smStage.classList.add('bump'); setTimeout(() => smStage.classList.remove('bump'), 700);
+        ring(cx, cy, 0); ring(cx, cy, 0.18, 'rgba(255,211,107,.8)'); ring(cx, cy, 0.36, 'rgba(180,107,255,.8)');
+        fx.burst && fx.burst(cx, cy, 70);
+        [0, 1, 2, 3, 4].forEach(i => setTimeout(() => popEmoji(['💗', '✨', '💞', '🌸', '💌'][i], cx + rand(-90, 90), cy + rand(-40, 40)), i * 110));
+      }, 700);
+    }
+    await sleep(rm ? 200 : 1800);
+    lockCard.classList.add('gone'); await sleep(rm ? 50 : 800);
+    lockCard.style.visibility = 'hidden'; lockCard.style.display = 'none';
+  }
+  // 2. build the letter
+  smActions.classList.remove('on'); $('#smClose').hidden = true;
+  const letters = buildTitle(smTitle, entry.title);
+  const words = buildWords(smBody, entry.p);
+  updateNav();
+  if (firstTime) {
+    smPaper.hidden = false; smPaper.scrollTop = 0; smPaper.classList.remove('show', 'live', 'beat'); void smPaper.offsetWidth; smPaper.classList.add('show'); setTimeout(() => smPaper.classList.add('live'), 1500);
+    smPaper.onclick = () => { skip = true; };
+    await sleep(rm ? 100 : 1200);
+  }
   // title, letter by letter
   for (let i = 0; i < letters.length; i++) { letters[i].classList.add('on'); if (!skip && !rm) { tone(PENTA[i % PENTA.length], 0.5, 0.02); await sleep(65); } }
   smTitle.classList.add('done');
@@ -485,14 +521,27 @@ async function reveal(paras, ui, closable) {
   }
   if (prev) prev.classList.remove('cur');
   if (skip || rm) $$('.sw', smBody).forEach(x => x.classList.add('on'));
-  // 3. the ending: a reply button
+  // 3. the ending: a reply button (only once we're looking at the newest entry)
   await sleep(skip || rm ? 0 : 600);
-  sparkle(); if (!rm && fx.burst) { fx.burst(innerWidth / 2, innerHeight * 0.6, 70); ring(innerWidth / 2, innerHeight * 0.6, 0); }
-  if (closable) { const cb = $('#smClose'); cb.hidden = false; cb.onclick = () => closeReveal(ui); }
-  smActions.classList.add('on');
-  smPaper.scrollTo({ top: smPaper.scrollHeight, behavior: rm ? 'auto' : 'smooth' });
+  if (firstTime) { sparkle(); if (!rm && fx.burst) { fx.burst(innerWidth / 2, innerHeight * 0.6, 70); ring(innerWidth / 2, innerHeight * 0.6, 0); } }
+  const atNewest = idx === entriesState.list.length - 1;
+  if (closable && atNewest) { const cb = $('#smClose'); cb.hidden = false; cb.onclick = () => closeReveal(ui); }
+  if (atNewest) smActions.classList.add('on');
+  smPaper.scrollTo({ top: firstTime ? smPaper.scrollHeight : 0, behavior: rm ? 'auto' : 'smooth' });
   revealing = false;
 }
+
+async function gotoEntry(delta) {
+  if (revealing || switching) return;
+  const n = entriesState.idx + delta;
+  if (n < 0 || n >= entriesState.list.length) return;
+  switching = true;
+  smPaper.classList.remove('entry-flip'); void smPaper.offsetWidth; smPaper.classList.add('entry-flip');
+  await reveal(n, false);
+  switching = false;
+}
+smPrev.addEventListener('click', () => gotoEntry(-1));
+smNext.addEventListener('click', () => gotoEntry(1));
 function closeReveal(ui) {                          // in-site vault only; the message-only page never closes
   sm.classList.remove('on'); fxStop();
   setTimeout(() => { sm.hidden = true; smPaper.hidden = true; smPaper.classList.remove('show'); smActions.classList.remove('on'); if (ui && ui.card) { ui.card.classList.remove('open', 'gone'); ui.card.style.visibility = ''; ui.card.style.display = ''; } }, 600);

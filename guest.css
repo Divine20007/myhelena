@@ -148,3 +148,13 @@ body.secret-mode #introPopup,body.secret-mode .whisper,body.secret-mode #gate,bo
 .mb-msg b{display:block;font-size:10px;opacity:.6;margin-bottom:2px}
 .mb-msg.helena{background:rgba(255,255,255,.08);align-self:flex-start}
 .mb-msg.cee{background:rgba(255,79,163,.22);align-self:flex-end}
+
+/* ---------- entry navigation (older/newer notes) ---------- */
+.sm-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0 4px}
+.sm-nav[hidden]{display:none}
+.sm-arrow{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,140,198,.4);background:rgba(255,255,255,.06);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:background .2s,transform .2s,opacity .2s}
+.sm-arrow:hover{background:rgba(255,79,163,.25);transform:scale(1.08)}
+.sm-arrow[hidden]{visibility:hidden;pointer-events:none}
+.sm-navlabel{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--ink3);min-width:3.5em;text-align:center}
+.sm-paper.entry-flip .sm-title,.sm-paper.entry-flip .sm-body{animation:smEntryFade .5s ease}
+@keyframes smEntryFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
