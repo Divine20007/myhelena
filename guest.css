@@ -134,3 +134,17 @@ body.secret-mode #introPopup,body.secret-mode .whisper,body.secret-mode #gate,bo
 .sm .sm-title{opacity:1!important;transform:none!important;visibility:visible!important}
 
 .gate-fine{margin:-4px 0 16px;font-size:12px;line-height:1.5;color:var(--ink3)}
+
+/* ---------- message box after the secret letter ---------- */
+.mb-wrap{margin-top:26px;padding-top:22px;border-top:1px solid rgba(255,140,198,.25);text-align:center}
+.mb-k{font-family:var(--mono);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--butter);margin:0 0 10px}
+.mb-area{width:100%;min-height:90px;resize:vertical;padding:14px 16px;border-radius:18px;border:1px solid rgba(255,140,198,.4);background:rgba(255,255,255,.06);color:#fff;font:500 15px/1.5 var(--sans);outline:0;transition:border-color .3s,box-shadow .3s}
+.mb-area::placeholder{color:var(--ink3)}
+.mb-area:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,79,163,.2)}
+.mb-send{margin-top:12px}
+.mb-note{min-height:1.3em;margin:10px 0 0;font-size:13px;color:var(--ink2)}
+.mb-thread{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;text-align:left}
+.mb-msg{padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.4;max-width:85%}
+.mb-msg b{display:block;font-size:10px;opacity:.6;margin-bottom:2px}
+.mb-msg.helena{background:rgba(255,255,255,.08);align-self:flex-start}
+.mb-msg.cee{background:rgba(255,79,163,.22);align-self:flex-end}
