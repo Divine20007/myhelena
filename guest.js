@@ -174,9 +174,9 @@ function vaultEvent(e) {
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#unlockBtn')) vaultEvent(e); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'nameInput') vaultEvent(e); }, true);
 
-/* the old "Your voice" text lives in index.html; blank it at runtime and update the lock card wording */
+/* the vault passphrase changed (it's no longer "divine"), so the hint on the real in-site vault
+   needs updating to match — but the "Your voice" note itself stays exactly as it was in index.html. */
 safe('vaultText', () => {
-  const vc = $('#voiceContent'); if (vc) vc.innerHTML = '';
   const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'Only one key:<br>Your name, your number,<br>then what I\'m giving you.';
   const i = $('#nameInput'); if (i) i.placeholder = 'all one word, no spaces';
 });
@@ -419,9 +419,36 @@ async function attempt(ui, closable) {
   attempting = false; ui.btn.disabled = false; if (label) label.textContent = was;
   if (!data) { ui.err.textContent = "That's not it. Try again. 🥹"; shake(ui.card); wrongSound(); ui.input.value = ''; return; }
   ui.input.value = ''; ui.err.textContent = '';
+  if (!secretMode) { revealVoiceNote(ui); return; }   // the real in-site vault: show the original "Your voice" note, not the journal
   entriesState.list = Array.isArray(data.entries) ? data.entries : [{ title: '', p: data.p || [] }];
   entriesState.ui = ui; entriesState.closable = closable;
   reveal(entriesState.list.length - 1, true);
+}
+
+/* --- the in-site vault's own reveal: same animation it always had, showing the original static
+   "Your voice" note from index.html. Only used when NOT in message-only (secretMode). --- */
+function revealVoiceNote(ui) {
+  const card = ui.card;
+  if (typeof toast === 'function') toast('Access Granted ✦');
+  if (typeof chime === 'function') [523, 659, 784, 1047].forEach((f, i) => chime(f, 1.6, 0.1, i * 0.12));
+  card.classList.add('open');
+  const pad = $('#padlock', card) || $('.padlock', card);
+  if (pad) {
+    const r = pad.getBoundingClientRect();
+    setTimeout(() => {
+      if (typeof FX !== 'undefined' && FX) {
+        FX.heartBurst && FX.heartBurst(r.left + r.width / 2, r.top + r.height / 2, 80);
+        FX.burst && FX.burst(r.left + r.width / 2, r.top + r.height / 2, 60, typeof PAL !== 'undefined' ? PAL : undefined, 380, 2.6);
+      }
+    }, 900);
+  }
+  setTimeout(() => card.classList.add('gone'), 1700);
+  setTimeout(() => {
+    card.style.display = 'none';
+    const vc = $('#voiceContent');
+    if (vc) { vc.hidden = false; vc.animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    if (typeof startOrb === 'function') startOrb();
+  }, 2500);
 }
 
 /* --- the reveal: each unlocked note is one "entry" {title, p:[paragraphs]}. entriesState.list holds
