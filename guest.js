@@ -409,7 +409,7 @@ function popEmoji(ch, x, y) {
 let attempting = false;
 async function attempt(ui, closable) {
   if (attempting) return;
-  if (window.__VAULT_LOCKED) { ui.err.textContent = "This page is locked for now. 🔒"; shake(ui.card); return; }
+  if (window.__VAULT_LOCKED && secretMode) { ui.err.textContent = "This page is locked for now. 🔒"; shake(ui.card); return; }
   const pw = ui.input.value.trim();
   if (!pw) { ui.err.textContent = 'Type the key first 🥹'; shake(ui.card); return; }
   if (!canCrypto()) { ui.err.textContent = 'This page needs a secure (https) connection to open.'; return; }
