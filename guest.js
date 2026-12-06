@@ -163,23 +163,23 @@ function applyGuest() {
   });
 }
 
-/* (3) the secret vault. Guests are always refused; Helena, Cee and Divine unlock the encrypted message. */
+/* (3) the real in-site vault — exactly as it was originally: guests are refused, and the key is
+   still just "divine". Nothing about it changed; it has nothing to do with the encrypted message-only
+   page. Helena/Cee/Divine unlock it the same way they always did and see the original "Your voice" note. */
 function shake(card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
 function vaultEvent(e) {
+  // If the visitor is NOT a guest, let app.js handle it completely!
+  if (!guest) return; 
+
+  // If they ARE a guest, block them here.
   e.stopImmediatePropagation(); e.preventDefault();
   const ui = { card: $('#voiceLock'), input: $('#nameInput'), err: $('#lockError'), btn: $('#unlockBtn') };
-  if (guest) { ui.err.textContent = 'No access. This vault is only for Helena. 🔒'; shake(ui.card); ui.input.value = ''; return; }
-  attempt(ui, true);
+  ui.err.textContent = 'No access. This vault is only for Helena. 🔒'; 
+  shake(ui.card); 
+  ui.input.value = ''; 
 }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#unlockBtn')) vaultEvent(e); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'nameInput') vaultEvent(e); }, true);
-
-/* the vault passphrase changed (it's no longer "divine"), so the hint on the real in-site vault
-   needs updating to match — but the "Your voice" note itself stays exactly as it was in index.html. */
-safe('vaultText', () => {
-  const t = $('#voiceLock .vault-title'); if (t) t.innerHTML = 'Only one key:<br>Your name, your number,<br>then what I\'m giving you.';
-  const i = $('#nameInput'); if (i) i.placeholder = 'all one word, no spaces';
-});
 
 /* (4) the cake: blowing and the mic button */
 document.addEventListener('pointerdown', e => {
@@ -405,11 +405,12 @@ function popEmoji(ch, x, y) {
   sm.appendChild(e); setTimeout(() => e.remove(), 2200);
 }
 
-/* --- unlock attempt (used by the in-site vault and by the message-only page) --- */
+/* --- unlock attempt: ONLY used by the hidden message-only page (helena18real). The real in-site
+   vault never calls this — it's handled directly in vaultEvent() above, exactly as it always was. --- */
 let attempting = false;
 async function attempt(ui, closable) {
   if (attempting) return;
-  if (window.__VAULT_LOCKED && secretMode) { ui.err.textContent = "This page is locked for now. 🔒"; shake(ui.card); return; }
+  if (window.__VAULT_LOCKED) { ui.err.textContent = "This page is locked for now. 🔒"; shake(ui.card); return; }
   const pw = ui.input.value.trim();
   if (!pw) { ui.err.textContent = 'Type the key first 🥹'; shake(ui.card); return; }
   if (!canCrypto()) { ui.err.textContent = 'This page needs a secure (https) connection to open.'; return; }
@@ -419,7 +420,6 @@ async function attempt(ui, closable) {
   attempting = false; ui.btn.disabled = false; if (label) label.textContent = was;
   if (!data) { ui.err.textContent = "That's not it. Try again. 🥹"; shake(ui.card); wrongSound(); ui.input.value = ''; return; }
   ui.input.value = ''; ui.err.textContent = '';
-  if (!secretMode) { revealVoiceNote(ui); return; }   // the real in-site vault: show the original "Your voice" note, not the journal
   entriesState.list = Array.isArray(data.entries) ? data.entries : [{ title: '', p: data.p || [] }];
   entriesState.ui = ui; entriesState.closable = closable;
   reveal(entriesState.list.length - 1, true);
