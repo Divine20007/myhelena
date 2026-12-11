@@ -106,7 +106,8 @@ body.secret-mode #introPopup,body.secret-mode .whisper,body.secret-mode #gate,bo
 @keyframes smSeal{from{transform:scale(0) rotate(-40deg)}}
 @keyframes smBob{50%{transform:translateY(-6px) rotate(-8deg) scale(1.1)}}
 .sm-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--butter);margin:10px 0 10px}
-.sm-title{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(30px,8vw,46px);line-height:1.12;margin:0 0 26px;min-height:1.2em}
+.sm-title{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(30px,8vw,46px);line-height:1.12;margin:0 0 6px;min-height:1.2em}
+.sm-date{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ink3);text-align:center;margin:0 0 24px}
 .tl{display:inline-block;opacity:0;transform:translateY(-34px) scale(.4) rotate(-12deg);filter:blur(8px);text-shadow:0 0 22px rgba(255,79,163,.55)}
 .tl.on{animation:smTl .9s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes smTl{60%{opacity:1;filter:blur(0)}to{opacity:1;transform:none;filter:none}}

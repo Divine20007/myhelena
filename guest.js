@@ -322,6 +322,24 @@ const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: r
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TITLE = 'Where My Heart Is At';
 const TG = 'https://t.me/qonnur';
+/* Oldest-first, matching entriesState.list's own order. Dec 2 has an exact
+   time (Lagos/WAT), so it's converted and shown in Jakarta time (her side).
+   Dec 4 and Dec 5 only have a date, so no time/conversion is shown for them. */
+const ENTRY_DATES = [
+  { iso: '2026-12-02T15:43:00+01:00' },
+  { label: 'Dec 4' },
+  { label: 'Dec 5' },
+];
+function formatEntryDate(i) {
+  const d = ENTRY_DATES[i];
+  if (!d) return '';
+  if (d.iso) {
+    try {
+      return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(d.iso));
+    } catch (e) { return ''; }
+  }
+  return d.label || '';
+}
 const POP = { love: '💗', heart: '💞', girlfriend: '🌸', boyfriend: '💌', nervous: '😳', honest: '🤍', honestly: '🤍', real: '✨', crush: '💘', feelings: '💓', care: '🫶', hear: '👂' };
 const EMPH = new RegExp('^(' + Object.keys(POP).join('|') + ')$', 'i');
 const PENTA = [784, 880, 988, 1175, 1319, 1568];
@@ -337,8 +355,9 @@ sm.innerHTML =
     '<div id="smLock"></div>' +
     '<article class="sm-paper" id="smPaper" hidden aria-live="polite">' +
       '<div class="sm-seal" aria-hidden="true">💌</div>' +
-      '<p class="sm-eyebrow">Opened only for you</p>' +
+            '<p class="sm-eyebrow">Opened only for you</p>' +
       '<h2 class="sm-title" id="smTitle" aria-label="' + TITLE + '"></h2>' +
+      '<p class="sm-date" id="smDate"></p>' +
       '<div class="sm-body" id="smBody"></div>' +
       '<div class="sm-nav" id="smNav">' +
         '<button class="sm-arrow sm-prev" id="smPrev" type="button" aria-label="Older note">&larr;</button>' +
@@ -351,7 +370,7 @@ sm.innerHTML =
     '</article>' +
   '</div>';
 document.body.appendChild(sm);
-const smPaper = $('#smPaper'), smBody = $('#smBody'), smTitle = $('#smTitle'), smFx = $('#smFx'), smStage = $('#smStage'), smFlash = $('#smFlash'), smActions = $('#smActions'), smNav = $('#smNav'), smPrev = $('#smPrev'), smNext = $('#smNext'), smNavLabel = $('#smNavLabel');
+const smPaper = $('#smPaper'), smBody = $('#smBody'), smTitle = $('#smTitle'), smDate = $('#smDate'), smFx = $('#smFx'), smStage = $('#smStage'), smFlash = $('#smFlash'), smActions = $('#smActions'), smNav = $('#smNav'), smPrev = $('#smPrev'), smNext = $('#smNext'), smNavLabel = $('#smNavLabel');
 
 /* --- sound kit (own AudioContext, created on a tap) --- */
 let sa = null;
@@ -493,6 +512,7 @@ function updateNav() {
 async function reveal(idx, firstTime) {
   if (revealing) return; revealing = true; skip = false;
   entriesState.idx = idx;
+  if (smDate) smDate.textContent = formatEntryDate(idx);
   const entry = entriesState.list[idx] || { title: '', p: [] };
   const ui = entriesState.ui, closable = entriesState.closable, rm = reduceMotion;
   sm.hidden = false; sm.classList.toggle('sm-site', !secretMode); void sm.offsetWidth; sm.classList.add('on');
