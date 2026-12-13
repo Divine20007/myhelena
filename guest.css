@@ -159,9 +159,3 @@ body.secret-mode #introPopup,body.secret-mode .whisper,body.secret-mode #gate,bo
 .sm-navlabel{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--ink3);min-width:3.5em;text-align:center}
 .sm-paper.entry-flip .sm-title,.sm-paper.entry-flip .sm-body{animation:smEntryFade .5s ease}
 @keyframes smEntryFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
-/* ---------- tap-to-get-alerts link, closing section ---------- */
-.alert-link{display:block;width:fit-content;margin:16px auto 0;padding:10px 22px;border-radius:999px;
-  background:rgba(255,140,198,.12);border:1px solid rgba(255,140,198,.45);
-  color:var(--ink2);font:600 13.5px var(--sans);text-decoration:none;letter-spacing:.01em;
-  transition:background .25s,border-color .25s,transform .2s}
-.alert-link:hover{background:rgba(255,140,198,.22);border-color:var(--pink);transform:translateY(-1px)}
